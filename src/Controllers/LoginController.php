@@ -1,6 +1,8 @@
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once __DIR__ . '/../Models/LoginModel.php';
 
@@ -12,54 +14,48 @@ class LoginController
     {
         $this->loginmodel = new LoginModel();
     }
+
     public function login()
     {
+        $username = trim($_POST['username'] ?? '');
+        $password = trim($_POST['password'] ?? '');
 
-        if (isset($_POST['username']) && isset($_POST['password'])) {
-            $username = trim($_POST['username']);
-            $password = trim($_POST['password']);
-
-            if (!empty($username) && !empty($password)) {
-                $user = $this->loginmodel->verifyLogin($username, $password);
-                if ($user) {
-                    $_SESSION['id'] = $user['id'];
-                    $_SESSION['username'] = $user['username'];
-                    $_SESSION['roleid']   = $user['roleid'];
-                    $_SESSION['nic']      = $user['nic'];
-
-                    echo '<script>console.log("Login Successful");</script>';
-                    switch ($_SESSION['roleid']) {
-                        case 1:
-                            echo '<script>window.location.href = "../Views/AdminDashboard.php";</script>';
-                            break;
-                        case 2:
-                            echo '<script>window.location.href = "../Views/libariandashboard.php";</script>';
-                            break;
-                        case 3:
-                            echo '<script>window.location.href = "../Views/home.php";</script>';
-                            break;
-                        case 4:
-                            echo '<script>window.location.href = "../Views/home.php";</script>';
-                            break;
-                        default:
-                            echo '<script>alert("Unauthorized role"); window.location.href = "../Views/adminlogin.php";</script>';
-                            break;
-                    }
-                    exit();
-                } else {
-                    echo '<script>console.log("Invalid Username or Password");</script>';
-                    echo '<script>window.location.href = "../Views/adminlogin.php";</script>';
-                }
-            }
-        } else {
-
-            echo '<script>console.log("Please Enter Username And Password");</script>';
-            echo '<script>window.location.href = "../Views/adminlogin.php";</script>';
+        if ($username === '' || $password === '') {
+            $this->fail('Please enter your username and password.');
+            return;
         }
+
+        $user = $this->loginmodel->verifyLogin($username, $password);
+        if (!$user) {
+            $this->fail('Invalid username or password.');
+            return;
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['id'] = $user['id'];
+        $_SESSION['username'] = $user['username'];
+        $_SESSION['roleid'] = (int)$user['roleid'];
+        $_SESSION['nic'] = $user['nic'];
+
+        $destinations = [
+            1 => '/Mini-Library/src/Views/AdminDashboard.php',
+            2 => '/Mini-Library/src/Views/libariandashboard.php',
+            3 => '/Mini-Library/src/Views/home.php',
+            4 => '/Mini-Library/src/Views/home.php',
+        ];
+
+        header('Location: ' . ($destinations[$_SESSION['roleid']] ?? '/Mini-Library/index.php'));
+        exit();
+    }
+
+    private function fail($message)
+    {
+        $_SESSION['login_error'] = $message;
+        header('Location: /Mini-Library/index.php');
+        exit();
     }
 }
 
 if (isset($_POST['admin-login'])) {
-    $logincontroller = new LoginController();
-    $logincontroller->login();
+    (new LoginController())->login();
 }

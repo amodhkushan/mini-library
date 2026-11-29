@@ -1,27 +1,32 @@
 <?php
-ob_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require_once __DIR__ . '/../../Config/DBConnection.php';
+require_once __DIR__ . '/../Controllers/OverdueBookController.php';
 
 $db = new DBConnection();
 $conn = $db->getConnection();
 
-if (!$conn) {
-    $total_users = 0;
-    $total_admins = 0;
-    $total_libs = 0;
-    $total_members = 0;
-    $total_books = 0;
-    $total_borrowed = 0;
-    $total_overdue = 0;
-} else {
-    $total_users   = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t FROM user"))['t'];
-    $total_admins  = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t FROM user WHERE roleid = 1"))['t'];
-    $total_libs    = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t FROM user WHERE roleid = 2"))['t'];
-    $total_members = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t FROM user WHERE roleid = 3"))['t'];
-    $total_books   = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t FROM book"))['t'];
-    $total_borrowed = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t FROM borrowdetails WHERE returndate = '0000-00-00'"))['t'];
-    $total_overdue = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as t FROM borrowdetails WHERE returndate = '0000-00-00' AND duedate < CURDATE()"))['t'];
-}
+$count = static function ($sql) use ($conn) {
+    if (!$conn) {
+        return 0;
+    }
+    $result = mysqli_query($conn, $sql);
+    $row = $result ? mysqli_fetch_assoc($result) : null;
+    return $row ? (int)$row['t'] : 0;
+};
+
+$total_users = $count("SELECT COUNT(*) AS t FROM user");
+$total_admins = $count("SELECT COUNT(*) AS t FROM user WHERE roleid = 1");
+$total_libs = $count("SELECT COUNT(*) AS t FROM user WHERE roleid = 2");
+$total_members = $count("SELECT COUNT(*) AS t FROM user WHERE roleid = 3");
+$total_books = $count("SELECT COUNT(*) AS t FROM book");
+$total_borrowed = $count("SELECT COUNT(*) AS t FROM borrowdetails WHERE returndate = '0000-00-00' OR returndate IS NULL");
+$total_overdue = $count("SELECT COUNT(*) AS t FROM borrowdetails WHERE (returndate = '0000-00-00' OR returndate IS NULL) AND duedate < CURDATE()");
+
+$status = $_GET['status'] ?? '';
 ?>
 
 <!DOCTYPE html>
@@ -32,20 +37,21 @@ if (!$conn) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MiniLibrary Admin Dashboard</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../public/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../public/assets/css/navsidebar.css">
     <link rel="stylesheet" href="../../public/assets/css/dashboradstyle.css">
 </head>
 
 <body>
 
-    <?php include '../../src/Includes/navsidebar.php' ?>
+    <?php include __DIR__ . '/../Includes/navsidebar.php' ?>
 
     <div class="content d-flex flex-column flex-grow-1" id="main-content">
 
         <?php include '../Includes/navbar.php' ?>
 
+        <main class="flex-grow-1" style="overflow-y: auto;">
         <div class="container-fluid mt-5">
             <header
                 class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom bg-white px-3 rounded shadow-sm">
@@ -168,7 +174,7 @@ if (!$conn) {
 
                     <div class="tab-content pt-3" id="quickActionContent">
                         <div class="tab-pane fade show active" id="overview" role="tabpanel">
-                            <?php include '../Views/overduetable.php'; ?></div>
+                            <?php include __DIR__ . '/overduetable.php'; ?></div>
                         <div class="tab-pane fade" id="add-book" role="tabpanel">
                             <?php include __DIR__ . '/insertbook.php'; ?></div>
                         <div class="tab-pane fade" id="register" role="tabpanel">
@@ -185,9 +191,10 @@ if (!$conn) {
 
         </div>
 
-        <script src="public/assets/js/navsidebar.js"></script>
-        <script src="public/assets/js/bootstrap.bundle.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="../../public/assets/js/navsidebar.js"></script>
+        <script src="../../public/assets/js/bootstrap.bundle.min.js"></script>
+        <?php include __DIR__ . '/dashboardstatus.php'; ?>
 
         </main>
 </body>

@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once '../Models/RollPromotionModel.php';
+require_once __DIR__ . '/../Models/RollPromotionModel.php';
 
 class RollPromotionController
 {
@@ -70,9 +70,13 @@ class RollPromotionController
             return ['success' => false, 'message' => 'All fields are required'];
         }
 
-        $hashedPassword = !empty($password) ? password_hash($password, PASSWORD_BCRYPT) : null;
+        if (strlen($password) > 12) {
+            return ['success' => false, 'message' => 'Password must be 12 characters or fewer'];
+        }
 
-        $result = $this->rolePromotionModel->updateUser($userId, $name, $username, $email, $hashedPassword, $roleId);
+        $newPassword = $password !== '' ? $password : null;
+
+        $result = $this->rolePromotionModel->updateUser($userId, $name, $username, $email, $newPassword, $roleId);
 
         return $result
             ? ['success' => true,  'message' => 'User updated successfully']

@@ -132,3 +132,44 @@ body {
     transition: opacity 0.4s linear;
 }
 
+/* Shared form styling for dashboard tabs */
+.form-control,
+.form-select {
+    border-radius: 10px;
+    background-color: #f8faf9;
+    border: 1px solid #e7ece8;
+    padding: 0.8rem 1rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    box-shadow: none;
+    border-color: #728C63;
+}
+
+.theme-btn {
+    background: #728C63;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.75rem 1.5rem;
+}
+
+.theme-btn:hover {
+    background: #5f7d56;
+    color: #fff;
+}
+
+.outline-btn {
+    background: #fff;
+    color: #6b7280;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 0.75rem 1.5rem;
+}
+
+.outline-btn:hover {
+    background: #f8faf9;
+    color: #4b5563;
+}
+

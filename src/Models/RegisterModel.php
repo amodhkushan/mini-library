@@ -1,33 +1,42 @@
 <?php
 
-require_once '../../Config/DBConnection.php';
+require_once __DIR__ . '/../../Config/DBConnection.php';
 
-class registerModel extends DBConnection
+class RegisterModel extends DBConnection
 {
     public function registerUser($username, $password, $name, $nic, $email): bool
     {
-        $check = "SELECT 1 FROM user WHERE username = ? OR email = ? LIMIT 1";
-        if ($stmt = $this->conn->prepare($check)) {
-            $stmt->bind_param("ss", $username, $email);
-            $stmt->execute();
-            $stmt->store_result();
-            if ($stmt->num_rows > 0) {
-                $stmt->close();
-                return false;
-            }
-            $stmt->close();
+        $conn = $this->getConnection();
+        if (!$conn) {
+            return false;
+        }
+
+        $check = "SELECT 1 FROM user WHERE username = ? OR email = ? OR nic = ? LIMIT 1";
+        $stmt = $conn->prepare($check);
+        if (!$stmt) {
+            return false;
+        }
+        $stmt->bind_param("sss", $username, $email, $nic);
+        $stmt->execute();
+        $stmt->store_result();
+        $exists = $stmt->num_rows > 0;
+        $stmt->close();
+
+        if ($exists) {
+            return false;
         }
 
         $default_role = 4;
 
         $query = "INSERT INTO user (username, password, name, nic, email, roleid) VALUES (?, ?, ?, ?, ?, ?)";
-        if ($stmt = $this->conn->prepare($query)) {
-            $stmt->bind_param("ssssss", $username, $password, $name, $nic, $email, $default_role);
-            $ok = $stmt->execute();
-            $stmt->close();
-            return $ok;
+        $stmt = $conn->prepare($query);
+        if (!$stmt) {
+            return false;
         }
+        $stmt->bind_param("sssssi", $username, $password, $name, $nic, $email, $default_role);
+        $ok = $stmt->execute();
+        $stmt->close();
 
-        return false;
+        return $ok;
     }
 }

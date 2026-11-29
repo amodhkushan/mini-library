@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once '../Controllers/RollPromotionController.php';
+require_once __DIR__ . '/../Controllers/RollPromotionController.php';
 
 $RollPromotionController = new RollPromotionController();
 
@@ -12,7 +12,7 @@ $RollPromotionController = new RollPromotionController();
 if (isset($_POST['action'])) {
     header('Content-Type: application/json');
 
-    if (!isset($_SESSION['username'])) {
+    if (!isset($_SESSION['username']) || (int)($_SESSION['roleid'] ?? 0) !== 1) {
         echo json_encode(['success' => false, 'message' => 'Unauthorized']);
         exit();
     }
@@ -53,8 +53,8 @@ if (isset($_POST['action'])) {
 }
 
 // Page load — fetch data for initial table render
-if (!isset($_SESSION['username'])) {
-    header('Location: ../Views/login.php');
+if (!isset($_SESSION['username']) || (int)($_SESSION['roleid'] ?? 0) !== 1) {
+    header('Location: /Mini-Library/src/Views/home.php');
     exit();
 }
 
@@ -71,12 +71,13 @@ $roles = $RollPromotionController->getAllRoles();
     <title>UniLib | Management Console</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../public/assets/css/navsidebar.css">
     <link rel="stylesheet" href="../../public/assets/css/rollpromotion.css">
 </head>
 
 <body>
 
-    <?php include '../../src/Includes/navsidebar.php' ?>
+    <?php include __DIR__ . '/../Includes/navsidebar.php' ?>
 
     <div class="content d-flex flex-column flex-grow-1" id="main-content">
 
@@ -207,6 +208,7 @@ $roles = $RollPromotionController->getAllRoles();
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="../../public/assets/js/navsidebar.js"></script>
         <script>
             // XSS-safe escape helper
             function esc(str) {

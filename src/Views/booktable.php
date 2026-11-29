@@ -47,8 +47,8 @@
 
                     <td class="px-4 text-end">
                         <div class="d-flex justify-content-end gap-2">
-                            <a href="index.php?action=edit-book&id=<?= $book['id'] ?>" class="btn btn-sm p-1 text-primary shadow-none"><i class="bi bi-pencil-square"></i></a>
-                            <a href="index.php?action=delete-book&id=<?= $book['id'] ?>" class="btn btn-sm p-1 text-danger shadow-none" onclick="return confirm('Delete this book?')"><i class="bi bi-trash"></i></a>
+                            <a href="editbook.php?isbn=<?= urlencode($book['isbn']) ?>" class="btn btn-sm p-1 text-primary shadow-none" title="Edit book"><i class="bi bi-pencil-square"></i></a>
+                            <a href="#" class="btn btn-sm p-1 text-danger shadow-none" title="Delete book (not available yet)" onclick="return false;"><i class="bi bi-trash"></i></a>
                         </div>
                     </td>
                 </tr>

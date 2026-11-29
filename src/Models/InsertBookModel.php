@@ -12,73 +12,85 @@ class InsertBookModel
         $this->conn = $db->getConnection();
     }
 
- 
     private function getCategoryId($categoryName)
     {
+        if (!$this->conn) {
+            return null;
+        }
+
         $stmt = $this->conn->prepare("SELECT categoryid FROM bookcategory WHERE category = ?");
+        if (!$stmt) {
+            return null;
+        }
         $stmt->bind_param("s", $categoryName);
         $stmt->execute();
         $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $stmt->close();
 
-        if ($result->num_rows > 0) {
-            $row = $result->fetch_assoc();
-            $stmt->close();
+        if ($row) {
             return (int)$row['categoryid'];
         }
 
+        $insert = $this->conn->prepare("INSERT INTO bookcategory (category) VALUES (?)");
+        if (!$insert) {
+            return null;
+        }
+        $insert->bind_param("s", $categoryName);
+        $ok = $insert->execute();
+        $insert->close();
+
+        if (!$ok) {
+            return null;
+        }
+
+        $stmt = $this->conn->prepare("SELECT categoryid FROM bookcategory WHERE category = ?");
+        if (!$stmt) {
+            return null;
+        }
+        $stmt->bind_param("s", $categoryName);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
-        $insertStmt = $this->conn->prepare("INSERT INTO bookcategory (category) VALUES (?)");
-        if (!$insertStmt) {
-            return null;
-        }
-
-        $insertStmt->bind_param("s", $categoryName);
-        if (!$insertStmt->execute()) {
-            $insertStmt->close();
-            return null;
-        }
-
-        $insertStmt->close();
-
-        $selectStmt = $this->conn->prepare("SELECT categoryid FROM bookcategory WHERE category = ?");
-        $selectStmt->bind_param("s", $categoryName);
-        $selectStmt->execute();
-        $selectResult = $selectStmt->get_result();
-        $newRow = $selectResult->fetch_assoc();
-        $selectStmt->close();
-
-        return $newRow ? (int)$newRow['categoryid'] : null;
+        return $row ? (int)$row['categoryid'] : null;
     }
 
-   
     public function insertBook($bookname, $isbn, $category, $author, $imgData, $bookprice, $description, $bookquantity)
-{
-    $categoryid = $this->getCategoryId($category);
+    {
+        if (!$this->conn) {
+            return false;
+        }
 
-    if ($categoryid === null) {
-        return false;
-    }
+        $categoryid = $this->getCategoryId($category);
+        if ($categoryid === null) {
+            return false;
+        }
 
-   
-    $check = $this->conn->prepare("SELECT * FROM book WHERE isbn = ?");
-    $check->bind_param("s", $isbn);
-    $check->execute();
-    $result = $check->get_result();
-
-    if ($result->num_rows > 0) {
+        $check = $this->conn->prepare("SELECT 1 FROM book WHERE isbn = ? LIMIT 1");
+        if (!$check) {
+            return false;
+        }
+        $check->bind_param("s", $isbn);
+        $check->execute();
+        $check->store_result();
+        $duplicate = $check->num_rows > 0;
         $check->close();
-        return 'duplicate';
-    }
-    $check->close();
 
-    try {
+        if ($duplicate) {
+            return 'duplicate';
+        }
+
         $stmt = $this->conn->prepare(
             "INSERT INTO book (bookname, isbn, categoryid, author, coverimg, bookprice, description, bookquantity)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
         );
+        if (!$stmt) {
+            return false;
+        }
 
-        $stmt->bind_param("ssissdsi",
+        $stmt->bind_param(
+            "ssissdsi",
             $bookname,
             $isbn,
             $categoryid,
@@ -89,15 +101,14 @@ class InsertBookModel
             $bookquantity
         );
 
-        $stmt->execute();
-        $stmt->close();
-        return true;
-
-    } catch (mysqli_sql_exception $e) {
-        if (str_contains($e->getMessage(), 'Duplicate entry')) {
-            return 'duplicate';
+        try {
+            $ok = $stmt->execute();
+        } catch (mysqli_sql_exception $e) {
+            $stmt->close();
+            return str_contains($e->getMessage(), 'Duplicate entry') ? 'duplicate' : false;
         }
-        return false;
+
+        $stmt->close();
+        return $ok;
     }
-}
 }

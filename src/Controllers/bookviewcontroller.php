@@ -1,9 +1,8 @@
 <?php
 
-require_once '../Models/bookviewmodel.php';
+require_once __DIR__ . '/../Models/bookviewmodel.php';
 
-
-class BookController
+class BookViewController
 {
     private $bookModel;
 
@@ -14,29 +13,25 @@ class BookController
 
     public function showBookDetails()
     {
-
-        $isbn = $_REQUEST['isbn'] ?? null;
-        if ($isbn) {
-            $book = $this->bookModel->getBookByIsbn($isbn);
-
-            $relatedBooks = [];
-            if ($book) {
-                $relatedBooks = $this->bookModel->getBooksByCategory($book['categoryid'], $book['isbn'], 4);
-            }
-
-            return ['mainBook' => $book, 'relatedBooks' => $relatedBooks];
+        $isbn = trim($_REQUEST['isbn'] ?? '');
+        if ($isbn === '') {
+            return null;
         }
-        return null;
+
+        $book = $this->bookModel->getBookByIsbn($isbn);
+        if (!$book) {
+            return null;
+        }
+
+        return [
+            'mainBook' => $book,
+            'relatedBooks' => $this->bookModel->getBooksByCategory($book['categoryid'], $book['isbn'], 4),
+        ];
     }
 }
 
-$controller = new BookController();
+$controller = new BookViewController();
 $data = $controller->showBookDetails();
 
-if (!$data || !$data['mainBook']) {
-    die("Book not found!");
-}
-
-$book = $data['mainBook'];
-$relatedBooks = $data['relatedBooks'];
-
+$book = $data['mainBook'] ?? null;
+$relatedBooks = $data['relatedBooks'] ?? [];

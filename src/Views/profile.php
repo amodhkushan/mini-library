@@ -1,7 +1,7 @@
 <?php
 
 session_start();
-require_once '../../Config/DBConnection.php';
+require_once __DIR__ . '/../../Config/DBConnection.php';
 
 if (!isset($_SESSION['username'])) {
     header("Location: ../../index.php");
@@ -14,12 +14,23 @@ $conn = $db->getConnection();
 $logged_username = $_SESSION['username'];
 $query = "SELECT name, nic, email FROM user WHERE username = ?";
 
-$stat = $conn->prepare($query);
-$stat->bind_param("s", $logged_username);
-$stat->execute();
-$result = $stat->get_result();
+$user = null;
+if ($conn) {
+    $stat = $conn->prepare($query);
+    if ($stat) {
+        $stat->bind_param("s", $logged_username);
+        $stat->execute();
+        $user = $stat->get_result()->fetch_assoc() ?: null;
+        $stat->close();
+    }
+}
 
-$user = $result->fetch_assoc();
+if (!$user) {
+    session_unset();
+    session_destroy();
+    header('Location: ../../index.php');
+    exit();
+}
 
 ?>
 
@@ -49,14 +60,24 @@ $user = $result->fetch_assoc();
 
             <div class="container">
 
+                <?php if (!empty($_SESSION['profile_success'])): ?>
+                    <div class="alert alert-success py-2 small"><?= htmlspecialchars($_SESSION['profile_success']) ?></div>
+                    <?php unset($_SESSION['profile_success']); ?>
+                <?php endif; ?>
+                <?php if (!empty($_SESSION['profile_error'])): ?>
+                    <div class="alert alert-danger py-2 small"><?= htmlspecialchars($_SESSION['profile_error']) ?></div>
+                    <?php unset($_SESSION['profile_error']); ?>
+                <?php endif; ?>
+
                 <div class="row g-4">
 
                     <div class="col-lg-4">
                         <div class="card border-0 shadow-sm rounded-4 text-center p-4">
                             <div class="position-relative d-inline-block mx-auto mb-3">
-                                <img src="https://ui-avatars.com/api/?name">
+                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold display-6"
+                                    style="width: 90px; height: 90px;"><?= strtoupper(substr($user['name'], 0, 1)) ?></div>
                             </div>
-                            <h4 class="fw-bold mb-1"><?= $user['name'] ?></h4>
+                            <h4 class="fw-bold mb-1"><?= htmlspecialchars($user['name']) ?></h4>
                             <p class="text-muted small mb-3">@<?= $_SESSION['username'] ?></p>
                             <div class="d-grid gap-2">
 
@@ -75,17 +96,17 @@ $user = $result->fetch_assoc();
                             <h5 class="fw-bold mb-4"><i class="bi bi-person-lines-fill me-2"></i>Personal Information</h5>
                             <div class="row mb-3">
                                 <div class="col-sm-4 text-secondary">Full Name</div>
-                                <div class="col-sm-8 fw-semibold"><?= $user['name'] ?></div>
+                                <div class="col-sm-8 fw-semibold"><?= htmlspecialchars($user['name']) ?></div>
                             </div>
                             <hr class="text-light">
                             <div class="row mb-3">
                                 <div class="col-sm-4 text-secondary">NIC Number</div>
-                                <div class="col-sm-8"><?= $user['nic'] ?></div>
+                                <div class="col-sm-8"><?= htmlspecialchars($user['nic']) ?></div>
                             </div>
                             <hr class="text-light">
                             <div class="row mb-3">
                                 <div class="col-sm-4 text-secondary">Email Address</div>
-                                <div class="col-sm-8 text-primary"><?= $user['email'] ?></div>
+                                <div class="col-sm-8 text-primary"><?= htmlspecialchars($user['email']) ?></div>
                             </div>
                         </div>
 
@@ -95,8 +116,8 @@ $user = $result->fetch_assoc();
         </main>
     </div>
 
-    <script src="../public/assets/js/navsidebar.js"></script>
-    <script src="../public/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="../../public/assets/js/navsidebar.js"></script>
+    <script src="../../public/assets/js/bootstrap.bundle.min.js"></script>
 
 
 </body>

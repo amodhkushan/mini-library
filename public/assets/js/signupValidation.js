@@ -40,8 +40,8 @@ function password_validation() {
         error.style.color = 'red';
         return false;
     }
-    if (!password.value.match(pattern)) {
-        error.innerText = "Need 8+ chars (A, a, 1, @)";
+    if (!password.value.match(pattern) || password.value.length > 12) {
+        error.innerText = "Need 8-12 chars (A, a, 1, @)";
         error.style.color = 'red';
         return false;
     }

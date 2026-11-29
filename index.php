@@ -1,3 +1,8 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -38,7 +43,12 @@
                         <h3 class="fw-bold mb-3"> Login</h3>
                         <p class="text-muted mb-4">Please enter your credentials to continue.</p>
 
-                        <form name="login" action="src/Controllers/LoginController.php" method="POST">
+                        <?php if (!empty($_SESSION['login_error'])): ?>
+                            <div class="alert alert-danger py-2 small"><?= htmlspecialchars($_SESSION['login_error']) ?></div>
+                            <?php unset($_SESSION['login_error']); ?>
+                        <?php endif; ?>
+
+                        <form name="loginform" action="src/Controllers/LoginController.php" method="POST">
 
                             <div class="mb-3">
                                 <label class="form-label small fw-bold">Username</label>
@@ -91,7 +101,7 @@
 
     <!-- <?php include 'src/Includes/footer.php' ?> -->
 
-    <script src="public/assets/js/navsidebar.js"></script>
+    <script src="public/assets/js/loginValidation.js"></script>
     <script src="public/assets/js/bootstrap.bundle.min.js"></script>
 </body>
 

@@ -17,6 +17,10 @@ class OverdueBooksModel
     // get all overdue books from borrowdetails table
     public function getOverdueBooks()
     {
+        if (!$this->conn) {
+            return [];
+        }
+
         $stmt = $this->conn->prepare("
         SELECT 
             bd.nic,
@@ -46,6 +50,10 @@ class OverdueBooksModel
     // get total count of overdue books
     public function getOverdueCount()
     {
+        if (!$this->conn) {
+            return 0;
+        }
+
         $stmt = $this->conn->prepare("
         SELECT COUNT(*) AS total
         FROM borrowdetails

@@ -1,7 +1,7 @@
 <?php
 
 session_start();
-include '../Controllers/reservebookcontroller.php';
+include __DIR__ . '/../Controllers/reservebookcontroller.php';
 
 
 ?>
@@ -23,25 +23,25 @@ include '../Controllers/reservebookcontroller.php';
     <div class="container">
         <div class="book-card bg-white shadow">
             <form method="POST" action="reservebook.php">
-                <input type="hidden" name="isbn" value="<?php echo $isbn; ?>">
+                <input type="hidden" name="isbn" value="<?php echo htmlspecialchars($isbn); ?>">
                 <input type="hidden" name="confirm_reservation" value="1">
 
                 <div class="row">
                     <div class="col-md-7">
-                        <h1 class="fw-bold bname mb-1"><?php echo $bookname; ?></h1>
-                        <span class="fs-5 mb-3 text2">by <?php echo $author; ?></span>
+                        <h1 class="fw-bold bname mb-1"><?php echo htmlspecialchars($bookname); ?></h1>
+                        <span class="fs-5 mb-3 text2">by <?php echo htmlspecialchars($author); ?></span>
 
                         <div class="mt-3">
                             <div class="row g-0 mb-1 align-items-center">
                                 <div class="col-auto text1 vertical-line">ISBN</div>
                                 <div class="col-auto px-2 text1">:</div>
-                                <div class="col text2 ps-1"><?php echo $isbn; ?></div>
+                                    <div class="col text2 ps-1"><?php echo htmlspecialchars($isbn); ?></div>
                             </div>
 
                             <div class="row g-0 mb-1 align-items-center">
                                 <div class="col-auto text1 vertical-line">Category</div>
                                 <div class="col-auto px-2 text1">:</div>
-                                <div class="col text2 ps-1"><?php echo $category; ?></div>
+                                    <div class="col text2 ps-1"><?php echo htmlspecialchars($category); ?></div>
                             </div>
                         </div>
 
@@ -57,16 +57,16 @@ include '../Controllers/reservebookcontroller.php';
                                 <p><i class="bi bi-exclamation-diamond-fill text1 me-2"></i> <strong
                                         class="text1">Overdue Fine :</strong>
                                     <span class="text2"> After 2 weeks, a fine of
-                                        <strong>$<?php echo number_format($fineamount, 2); ?></strong>
-                                        (<?php echo $dailyrate; ?>%) will be added <span class="ms-4"> daily until
+                                        <strong>LKR <?php echo number_format($fineamount, 2); ?></strong>
+                                        (LKR <?php echo number_format($dailyrate, 2); ?> per day) will be added <span class="ms-4"> daily until
                                             returned.</span></span>
                                 </p>
 
                                 <p><i class="bi bi-exclamation-diamond-fill text1 me-2"></i><strong class="text1">
                                         Damage Policy :</strong>
                                     <span class="text2"> If the book is damaged, you must inform the <span class="ms-4">
-                                            librarian and pay the full value of
-                                            <strong>$<?php echo number_format($bookprice, 2); ?></strong>.</span></span>
+                                             librarian and pay the full value of
+                                             <strong>LKR <?php echo number_format($bookprice, 2); ?></strong>.</span></span>
                                 </p>
 
                             </div>
@@ -106,6 +106,7 @@ include '../Controllers/reservebookcontroller.php';
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../../public/assets/js/bootstrap.bundle.min.js"></script>
     <script src="../../public/assets/js/reservebook.js"></script>
 </body>

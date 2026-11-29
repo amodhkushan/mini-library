@@ -1,5 +1,27 @@
 <?php
-include '../Controllers/bookviewcontroller.php';
+include __DIR__ . '/../Controllers/bookviewcontroller.php';
+
+if (!$book) {
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Not Found</title>
+    <link rel="stylesheet" href="../../public/assets/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <div class="container py-5 text-center">
+        <h1 class="h3">Book not found</h1>
+        <p class="text-muted">The requested book is not available.</p>
+        <a href="home.php" class="btn btn-success rounded-pill">Back to Home</a>
+    </div>
+</body>
+</html>
+<?php
+    exit();
+}
 ?>
 
 <!DOCTYPE html>
@@ -16,6 +38,7 @@ include '../Controllers/bookviewcontroller.php';
 
 <body>
     <?php $mainCover = !empty($book['coverimg']) ? 'data:image/jpeg;base64,' . base64_encode($book['coverimg']) : '../../public/assets/images/no-cover.svg'; ?>
+    <?php $bookIsbn = urlencode($book['isbn']); ?>
 
     <div class="coverpage">
         <div class="cover-bg"
@@ -49,7 +72,7 @@ include '../Controllers/bookviewcontroller.php';
                     </div>
 
                     <div class="card-body-fixed">
-                        <a href="../Views/reservebook.php?isbn=<?php echo urlencode($book['isbn']); ?>"
+                        <a href="reservebook.php?isbn=<?php echo $bookIsbn; ?>"
                             class="text-decoration-none">
                             <?php if (($book['available_count'] ?? 0) > 0): ?>
                                 <button class="borrowbtn rounded-pill">Borrow</button>
@@ -102,25 +125,21 @@ include '../Controllers/bookviewcontroller.php';
             <div class="row row-cols-2 row-cols-md-4 g-5 ">
                 <?php foreach ($relatedBooks as $related): ?>
                     <?php $relatedCover = !empty($related['coverimg']) ? 'data:image/jpeg;base64,' . base64_encode($related['coverimg']) : '../../public/assets/images/no-cover.svg'; ?>
+                    <?php $relatedIsbn = urlencode($related['isbn']); ?>
                     <div class="col">
-                        <a href='bookview.php?isbn=<?php echo $related["isbn"]; ?>' class="text-decoration-none">
                         <div class="bookcard h-100 border-0 shadow-sm rounded-4 text-center p-3">
+                            <a href="bookview.php?isbn=<?php echo $relatedIsbn; ?>" class="text-decoration-none">
+                                <img src="<?php echo $relatedCover; ?>"
+                                    class="img-fluid rounded-3" alt="Book Cover">
+                                <small class="d-block fw-bold mt-3 text1"><?php echo htmlspecialchars($related['bookname']); ?></small>
+                            </a>
+                            <small class="text-muted d-block mb-1 text2">by
+                                <?php echo htmlspecialchars($related['author']); ?></small>
 
-                            <img src="<?php echo $relatedCover; ?>"
-                                class="img-fluid rounded-3" alt="Book Cover">
-
-                            <div class="card-body pt-0 text-center">
-                                <small
-                                    class="d-block fw-bold mt-3 text1"><?php echo htmlspecialchars($related['bookname']); ?></small>
-                                <small class="text-muted d-block mb-1 text2">by
-                                    <?php echo htmlspecialchars($related['author']); ?></small>
-
-                                <a href="../Views/reservebook.php?isbn=<?php echo urlencode($related['isbn']); ?>">
-                                    <button class="borrowbtn rounded-pill mt-2">Borrow</button>
-                                </a>
-                            </div>
+                            <a href="reservebook.php?isbn=<?php echo $relatedIsbn; ?>">
+                                <button class="borrowbtn rounded-pill mt-2">Borrow</button>
+                            </a>
                         </div>
-                        </a>
                     </div>
                 <?php endforeach; ?>
             </div>

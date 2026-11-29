@@ -1,5 +1,5 @@
 <?php
-include '../Controllers/finescontroller.php';
+require_once __DIR__ . '/../Controllers/finescontroller.php';
 ?>
 
 <!DOCTYPE html>
@@ -66,12 +66,13 @@ include '../Controllers/finescontroller.php';
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <?php while ($row = $result->fetch_assoc()):
-                                                    $today = new DateTime();
-                                                    $due_date = new DateTime($row['duedate']);
-                                                    $diff = $today->diff($due_date);
-                                                    $late_days = ($today > $due_date) ? $diff->days : 0;
-                                                ?>
+                                                 <?php while ($row = $result->fetch_assoc()):
+                                                     $today = new DateTime();
+                                                     $due_date = new DateTime($row['duedate']);
+                                                     $diff = $today->diff($due_date);
+                                                     $late_days = ($today > $due_date) ? $diff->days : 0;
+                                                     $total_fine = (float)$row['fineamount'] + ($late_days * (float)$row['dailyrate']);
+                                                 ?>
                                                     <tr>
                                                         <td class="px-3 fw-medium"><?php echo htmlspecialchars($row['isbn']); ?></td>
                                                         <td><?php echo htmlspecialchars($row['duedate']); ?></td>
@@ -81,7 +82,7 @@ include '../Controllers/finescontroller.php';
                                                             </span>
                                                         </td>
                                                         <td>LKR <?php echo number_format((float)$row['dailyrate'], 2); ?></td>
-                                                        <td class="fine-txt">LKR <?php echo number_format((float)$row['fineamount'], 2); ?></td>
+                                                        <td class="fine-txt">LKR <?php echo number_format($total_fine, 2); ?></td>
                                                     </tr>
                                                 <?php endwhile; ?>
                                             </tbody>

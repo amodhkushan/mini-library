@@ -12,6 +12,6 @@ if (isset($_COOKIE[session_name()])) {
 session_unset();
 session_destroy();
 
-header('Location: ../../index.php');
+header('Location: /Mini-Library/index.php');
 exit();
 ?>

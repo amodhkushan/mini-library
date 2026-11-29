@@ -1,6 +1,26 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require_once __DIR__ . '/../Controllers/OverdueBookController.php';
-$status = $_GET['status'] ?? '';
+require_once __DIR__ . '/../../Config/DBConnection.php';
+
+$db = new DBConnection();
+$conn = $db->getConnection();
+
+$count = static function ($sql) use ($conn) {
+    if (!$conn) {
+        return 0;
+    }
+    $result = mysqli_query($conn, $sql);
+    $row = $result ? mysqli_fetch_assoc($result) : null;
+    return $row ? (int)$row['t'] : 0;
+};
+
+$total_books = $count("SELECT COUNT(*) AS t FROM book");
+$total_borrowed = $count("SELECT COUNT(*) AS t FROM borrowdetails WHERE returndate = '0000-00-00' OR returndate IS NULL");
+$total_members = $count("SELECT COUNT(*) AS t FROM user WHERE roleid = 3");
 ?>
 <html lang="en">
 
@@ -13,20 +33,22 @@ $status = $_GET['status'] ?? '';
     <link rel="stylesheet" href="../../public/assets/css/dashboradstyle.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
 
 <body>
-    <?php include '../../src/Includes/navsidebar.php' ?>
+    <?php include __DIR__ . '/../Includes/navsidebar.php' ?>
 
     <div class="content d-flex flex-column flex-grow-1" id="main-content">
 
         <?php include '../Includes/navbar.php' ?>
 
+        <main class="flex-grow-1" style="overflow-y: auto;">
         <div class="container-fluid mt-5">
 
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h3 class="fw-bold mb-0" style="color: var(--main-dark);">Welcome! Libarian</h3>
-                    <small class="text-muted">MAR 04, 2026 | Wednesday</small>
+                    <h3 class="fw-bold mb-0" style="color: var(--main-dark);">Welcome! Librarian</h3>
+                    <small class="text-muted"><?= date('M d, Y | l') ?></small>
                 </div>
             </div>
 
@@ -39,7 +61,7 @@ $status = $_GET['status'] ?? '';
                             </div>
                             <div>
                                 <p class="text-muted small mb-0">Total Books</p>
-                                <h4 class="fw-bold mb-0" style="color: var(--main-dark);">12,450</h4>
+                                    <h4 class="fw-bold mb-0" style="color: var(--main-dark);"><?= number_format($total_books) ?></h4>
                             </div>
                         </div>
                     </div>
@@ -52,7 +74,7 @@ $status = $_GET['status'] ?? '';
                             </div>
                             <div>
                                 <p class="text-muted small mb-0">Borrowed</p>
-                                <h4 class="fw-bold mb-0" style="color: var(--main-dark);">680</h4>
+                                    <h4 class="fw-bold mb-0" style="color: var(--main-dark);"><?= number_format($total_borrowed) ?></h4>
                             </div>
                         </div>
                     </div>
@@ -78,7 +100,7 @@ $status = $_GET['status'] ?? '';
                             </div>
                             <div>
                                 <p class="text-muted small mb-0">Members</p>
-                                <h4 class="fw-bold mb-0" style="color: var(--main-dark);">15,000</h4>
+                                    <h4 class="fw-bold mb-0" style="color: var(--main-dark);"><?= number_format($total_members) ?></h4>
                             </div>
                         </div>
                     </div>
@@ -116,20 +138,11 @@ $status = $_GET['status'] ?? '';
             </div>
         </div>
         </main>
-        
-         <script>
-        const status = "<?= htmlspecialchars($status) ?>";
 
-        if (status === 'success') {
-            Swal.fire({
-                icon: 'success',
-                title: 'Book Added!',
-                text: 'The book has been successfully added to the library.',
-                confirmButtonColor: '#728C63',
-                confirmButtonText: 'OK'
-            });
-        }
-    </script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="../../public/assets/js/navsidebar.js"></script>
+        <script src="../../public/assets/js/bootstrap.bundle.min.js"></script>
+        <?php include __DIR__ . '/dashboardstatus.php'; ?>
 </body>
+
+</html>

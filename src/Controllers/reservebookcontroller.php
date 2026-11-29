@@ -21,7 +21,7 @@ class ReserveController
             if (!isset($_SESSION['nic']) || empty($_SESSION['nic'])) {
                 echo "<script>
                 alert('Session Error: No user found. Please log in again.');
-                window.location.href='../../index.php'; 
+                window.location.href='/Mini-Library/index.php'; 
             </script>";
                 exit();
             }
@@ -48,12 +48,16 @@ class ReserveController
     public function getReservationData()
     {
         $isbn = $_REQUEST['isbn'] ?? null;
-        if (!$isbn)
-            die("Error: No ISBN provided.");
+        if (!$isbn) {
+            header('Location: /Mini-Library/src/Views/home.php');
+            exit();
+        }
 
         $book = $this->bookModel->getBookByIsbn($isbn);
-        if (!$book)
-            die("Error: Book not found.");
+        if (!$book) {
+            header('Location: /Mini-Library/src/Views/home.php');
+            exit();
+        }
 
         if (!isset($book['category']))
             $book['category'] = "General";

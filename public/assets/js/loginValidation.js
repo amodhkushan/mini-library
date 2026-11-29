@@ -40,8 +40,8 @@ function password_validation() {
         return false;
     }
 
-    if (!password.value.match(pattern)) {
-        error.innerText = "Min 8 chars: uppercase, lowercase, number, special char (@$!%*?&)";
+    if (!password.value.match(pattern) || password.value.length > 12) {
+        error.innerText = "8-12 chars: uppercase, lowercase, number, special char (@$!%*?&)";
         error.style.color = 'red';
         password.focus();
         return false;

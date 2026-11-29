@@ -1,19 +1,16 @@
 <?php
 
-require_once '../../Config/DBConnection.php';
+require_once __DIR__ . '/../../Config/DBConnection.php';
 
-class BookModel extends DBConnection
+class HomeModel extends DBConnection
 {
-    public $conn;
-
-    public function __construct()
-    {
-        parent::__construct();
-        $this->conn = $this->getConnection();
-    }
-
     public function getHomeBooks($limit = 12)
     {
+        $conn = $this->getConnection();
+        if (!$conn) {
+            return false;
+        }
+
         $query = "SELECT
                     b.coverimg,
                     b.bookname,
@@ -22,13 +19,19 @@ class BookModel extends DBConnection
                     b.categoryid,
                     b.description,
                     cat.category AS category_name,
-                    (SELECT COUNT(*) FROM bookcopies bc WHERE bc.isbn = b.isbn AND bc.availability = 'Available') AS available_count FROM book b LEFT JOIN bookcategory cat ON b.categoryid = cat.categoryid LIMIT ?";
+                    (SELECT COUNT(*) FROM bookcopies bc WHERE bc.isbn = b.isbn AND bc.availability = 'Available') AS available_count
+                  FROM book b
+                  LEFT JOIN bookcategory cat ON b.categoryid = cat.categoryid
+                  ORDER BY b.id DESC
+                  LIMIT ?";
 
-        if ($stmt = $this->conn->prepare($query)) {
-            $stmt->bind_param("i", $limit);
-            $stmt->execute();
-            return $stmt->get_result();
+        $stmt = $conn->prepare($query);
+        if (!$stmt) {
+            return false;
         }
-        return false;
+
+        $stmt->bind_param("i", $limit);
+        $stmt->execute();
+        return $stmt->get_result();
     }
 }

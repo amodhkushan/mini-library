@@ -24,29 +24,32 @@
 
             <?php
 
-            require_once '../Models/homemodel.php';
+            require_once __DIR__ . '/../Models/homemodel.php';
 
-            $bookModel = new BookModel();
+            $bookModel = new HomeModel();
             $result = $bookModel->getHomeBooks(12);
 
             ?>
 
             <div class="container mt-5">
                 <div class="row">
-                    <?php while ($book = $result->fetch_assoc()): ?>
-                <?php $coverData = !empty($book['coverimg']) ? 'data:image/jpeg;base64,' . base64_encode($book['coverimg']) : '../../public/assets/images/no-cover.svg'; ?>
+                    <?php if ($result && mysqli_num_rows($result) === 0): ?>
+                        <div class="col-12 text-center text-muted py-5">No books available yet.</div>
+                    <?php endif; ?>
+                    <?php while ($result && $book = $result->fetch_assoc()): ?>
+                 <?php $coverData = !empty($book['coverimg']) ? 'data:image/jpeg;base64,' . base64_encode($book['coverimg']) : '../../public/assets/images/no-cover.svg'; ?>
 
                         <div class="bcard col-lg-2 col-md-3 gy-4 col-sm-6">
 
-                            <a href="bookview.php?isbn=<?php echo $book['isbn']; ?>" class="text-decoration-none text-dark">
+                            <a href="bookview.php?isbn=<?php echo urlencode($book['isbn']); ?>" class="text-decoration-none text-dark">
                                 <div class="card shadow rounded-4" id="card">
                                     <div class="card-body">
 
                                         <div class="card bg-dark text-white d-flex align-items-end">
                                             <img src='<?php echo $coverData; ?>' class="img-fluid rounded-3" id="cover-img" alt="<?php echo htmlspecialchars($book['bookname']); ?>">
                                             <div class="card-img-overlay shadow-lg d-flex flex-column justify-content-end">
-                                                <h5 class="card-title fw-bold shadow-lg"><?php echo $book['bookname']; ?></h5>
-                                                <p class="card-subtitle text-light shadow-lg">by <?php echo $book['author']; ?></p>
+                                                <h5 class="card-title fw-bold shadow-lg"><?php echo htmlspecialchars($book['bookname']); ?></h5>
+                                                <p class="card-subtitle text-light shadow-lg">by <?php echo htmlspecialchars($book['author']); ?></p>
                                             </div>
                                         </div>
                                         <!-- <p>Category: <?php echo $book['category_name']; ?></p> -->
@@ -58,7 +61,7 @@
 
                             <?php if ($book['available_count'] > 0): ?>
                                 <div class="d-flex justify-content-center align-items-center w-auto">
-                                    <a href="reservebook.php?isbn=<?php echo $book['isbn']; ?>" class="text-decoration-none">
+                                    <a href="reservebook.php?isbn=<?php echo urlencode($book['isbn']); ?>" class="text-decoration-none">
                                         <button class="borrow-btn btn btn-sm rounded-4 px-5" id="borrowbtn">Borrow</button>
                                     </a>
                                 </div>
@@ -78,8 +81,8 @@
 
     </div>
 
-    <script src="../public/assets/js/navsidebar.js"></script>
-    <script src="../public/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="../../public/assets/js/navsidebar.js"></script>
+    <script src="../../public/assets/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

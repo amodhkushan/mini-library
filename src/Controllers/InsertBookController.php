@@ -24,13 +24,18 @@ class InsertBookController
                 !empty($_POST['author']) && !empty($_POST['bookprice']) && !empty($_POST['bookquantity']) &&
                 !empty($_POST['description'])
             ) {
-                $bookname = trim(htmlspecialchars($_POST['bookname']));
-                $isbn = trim(htmlspecialchars($_POST['isbn']));
-                $category = trim(htmlspecialchars($_POST['category']));
-                $author = trim(htmlspecialchars($_POST['author']));
+                $bookname = trim($_POST['bookname']);
+                $isbn = trim($_POST['isbn']);
+                $category = trim($_POST['category']);
+                $author = trim($_POST['author']);
                 $bookprice = floatval($_POST['bookprice']);
                 $bookquantity = intval($_POST['bookquantity']);
-                $description = trim(htmlspecialchars($_POST['description']));
+                $description = trim($_POST['description']);
+
+                if ($bookprice <= 0 || $bookquantity < 1) {
+                    header("Location: /Mini-Library/src/Views/libariandashboard.php?status=empty");
+                    exit();
+                }
 
                 $imgData = null;
                 if (!empty($_FILES['coverimg']['tmp_name'])) {
